@@ -1,0 +1,2 @@
+class EmbeddingsJob < ApplicationRecord
+end
