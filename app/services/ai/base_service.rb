@@ -79,7 +79,7 @@ module Ai
         period_end: period_end,
         prompt_tokens: ai_request.input_tokens,
         completion_tokens: ai_request.ai_response&.output_tokens || 0,
-        image_generations: ai_request.image_generation_type? ? 1 : 0
+        image_generations: ai_request.request_type == "image_generation" ? 1 : 0
       )
     rescue ActiveRecord::RecordNotUnique
       # Handle duplicate token usage record (shouldn't happen but just in case)

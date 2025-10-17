@@ -51,7 +51,8 @@ class User < ApplicationRecord
     return client.token_quota_remaining if client && monthly_limit.nil?
     return Float::INFINITY if monthly_limit.nil?
 
-    used = token_usages.where("period_start >= ?", Time.current.beginning_of_month).sum(:prompt_tokens, :completion_tokens)
+    used = token_usages.where("period_start >= ?", Time.current.beginning_of_month)
+                       .sum("prompt_tokens + completion_tokens")
     monthly_limit - used
   end
 
