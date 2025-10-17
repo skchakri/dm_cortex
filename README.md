@@ -66,10 +66,24 @@ docker-compose exec ollama ollama pull llama3.2:latest
 docker-compose exec ollama ollama pull llama3.2-vision:latest
 ```
 
-### 4. Access the Application
+### 4. Start the Application
 
-- **Web Console**: http://localhost:3000
-- **Mailcatcher**: http://localhost:1080
+```bash
+# Option 1: Start normally
+bin/rails server -p 5000
+
+# Option 2: Start with Tailwind CSS watcher
+bin/dev
+
+# Option 3: Start with debugging enabled (port 5001)
+bin/dev-debug
+```
+
+### 5. Access the Application
+
+- **Web Console**: http://localhost:5000
+- **Debug Server**: localhost:5001 (when using bin/dev-debug)
+- **Mailcatcher**: http://localhost:1080 (if running)
 - **Ollama API**: http://localhost:11434
 
 ## Architecture
@@ -115,7 +129,7 @@ Three authentication methods:
 # API request example
 curl -H "Authorization: Bearer YOUR_API_TOKEN" \
      -H "X-Client-ID: client-uuid" \
-     http://localhost:3000/api/v1/content/generate
+     http://localhost:5000/api/v1/content/generate
 ```
 
 ## Development
@@ -155,15 +169,26 @@ docker-compose logs -f worker
 
 ### Debugging
 
-The web container exposes port 1234 for remote debugging:
+Start the server with debugging enabled:
 
+```bash
+bin/dev-debug
+```
+
+This starts Rails on port 5000 and opens a debug server on port 5001.
+
+**Connect to debugger:**
+```bash
+# From another terminal
+rdbg -A localhost:5001
+```
+
+**Or add breakpoints in code:**
 ```ruby
 # In your code
 require 'debug'
-debugger
+debugger  # Execution will pause here
 ```
-
-Connect with: `rdbg -A localhost:1234`
 
 ## Key Features
 
