@@ -13,8 +13,7 @@ class CreateTokenUsages < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :token_usages, :client_id
-    add_index :token_usages, :user_id
+    # client_id and user_id indexes are auto-created by t.references
     add_index :token_usages, :period_start
     add_index :token_usages, [:client_id, :period_start]
   end

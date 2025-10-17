@@ -12,7 +12,7 @@ class CreateOrderItems < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :order_items, :order_id
+    # Indexes for product polymorphic association (order_id index is auto-created by t.references)
     add_index :order_items, [:product_type, :product_id]
   end
 end

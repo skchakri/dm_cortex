@@ -13,7 +13,6 @@ class CreateOrders < ActiveRecord::Migration[8.0]
     end
 
     add_index :orders, [:client_id, :external_order_id], unique: true
-    add_index :orders, :user_id
     add_index :orders, :ordered_at
   end
 end

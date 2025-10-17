@@ -17,7 +17,6 @@ class CreateClientProducts < ActiveRecord::Migration[8.0]
     end
 
     add_index :client_products, [:client_id, :sku], unique: true
-    add_index :client_products, :client_market_id
     add_index :client_products, :embedding, using: :ivfflat, opclass: :vector_cosine_ops
   end
 end

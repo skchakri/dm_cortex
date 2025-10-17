@@ -14,8 +14,7 @@ class CreateAiRequests < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :ai_requests, :client_id
-    add_index :ai_requests, :user_id
+    # client_id and user_id indexes are auto-created by t.references
     add_index :ai_requests, :request_type
     add_index :ai_requests, :status
     add_index :ai_requests, :context_hash
