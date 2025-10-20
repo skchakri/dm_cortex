@@ -91,7 +91,7 @@ group :development, :test do
   gem "faker", "~> 3.2"
 
   # Environment variables
-  gem "dotenv-rails", "~> 2.8"
+  gem "dotenv-rails", "~> 3.1"
 end
 
 group :development do
