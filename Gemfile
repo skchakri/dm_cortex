@@ -37,7 +37,7 @@ gem "sidekiq-cron", "~> 1.12"
 
 # Rate Limiting & Security
 gem "rack-attack", "~> 6.7"
-gem "lockbox", "~> 1.3"
+gem "lockbox", "~> 2.1"
 
 # Currency & Money
 gem "money-rails", "~> 1.15"
