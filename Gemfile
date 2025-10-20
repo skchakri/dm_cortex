@@ -25,7 +25,7 @@ gem "bcrypt", "~> 3.1.7"
 # Authentication & Authorization
 gem "devise", "~> 4.9"
 gem "pundit", "~> 2.3"
-gem "jwt", "~> 2.7"
+gem "jwt", "~> 3.1"
 
 # AI & ML
 gem "ruby-openai", "~> 7.0"
