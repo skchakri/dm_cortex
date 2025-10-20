@@ -46,7 +46,7 @@ gem "money-rails", "~> 1.15"
 gem "actiontext", "~> 8.0"
 
 # API & Serialization
-gem "rack-cors", "~> 2.0"
+gem "rack-cors", "~> 3.0"
 gem "pagy", "~> 6.0"
 gem "kaminari", "~> 1.2"
 
