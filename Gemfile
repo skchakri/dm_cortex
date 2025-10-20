@@ -32,7 +32,7 @@ gem "ruby-openai", "~> 7.0"
 gem "neighbor", "~> 0.4" # pgvector integration
 
 # Background Jobs
-gem "sidekiq", "~> 7.2"
+gem "sidekiq", "~> 8.0"
 gem "sidekiq-cron", "~> 1.12"
 
 # Rate Limiting & Security
