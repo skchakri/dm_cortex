@@ -33,7 +33,7 @@ gem "neighbor", "~> 0.4" # pgvector integration
 
 # Background Jobs
 gem "sidekiq", "~> 7.2"
-gem "sidekiq-cron", "~> 1.12"
+gem "sidekiq-cron", "~> 2.3"
 
 # Rate Limiting & Security
 gem "rack-attack", "~> 6.7"
