@@ -1,0 +1,277 @@
+<% content_for :page_title, "AI Models Configuration" %>
+
+<div class="max-w-7xl">
+  <h1 class="text-3xl font-bold text-white mb-8">AI Models & Configuration</h1>
+
+  <!-- System Stats -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-gradient-to-br from-purple-600/40 to-pink-600/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="p-3 bg-purple-500/30 rounded-xl">
+          <svg class="w-8 h-8 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+        </div>
+      </div>
+      <div class="text-3xl font-bold text-white mb-1"><%= number_with_delimiter(@total_ai_requests) %></div>
+      <div class="text-purple-300 text-sm">Total AI Requests</div>
+    </div>
+
+    <div class="bg-gradient-to-br from-indigo-600/40 to-blue-600/40 backdrop-blur-sm border border-indigo-500/30 rounded-2xl shadow-xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="p-3 bg-indigo-500/30 rounded-xl">
+          <svg class="w-8 h-8 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+        </div>
+      </div>
+      <div class="text-3xl font-bold text-white mb-1"><%= number_with_delimiter(@total_tokens_used) %></div>
+      <div class="text-indigo-300 text-sm">Total Tokens Used</div>
+    </div>
+
+    <div class="bg-gradient-to-br from-green-600/40 to-emerald-600/40 backdrop-blur-sm border border-green-500/30 rounded-2xl shadow-xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="p-3 bg-green-500/30 rounded-xl">
+          <svg class="w-8 h-8 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+      </div>
+      <div class="text-3xl font-bold text-white mb-1"><%= number_with_delimiter(@total_images_generated) %></div>
+      <div class="text-green-300 text-sm">Images Generated</div>
+    </div>
+  </div>
+
+  <!-- Model Usage Statistics -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8 mb-8">
+    <h2 class="text-2xl font-bold text-white mb-6">Model Usage Statistics</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead>
+          <tr class="border-b border-purple-500/30">
+            <th class="text-left py-3 px-4 text-purple-200 font-semibold">Model Name</th>
+            <th class="text-right py-3 px-4 text-purple-200 font-semibold">Requests</th>
+            <th class="text-right py-3 px-4 text-purple-200 font-semibold">Avg Latency</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @model_usage_stats.each do |stat| %>
+            <tr class="border-b border-purple-500/10 hover:bg-slate-800/30">
+              <td class="py-3 px-4 text-white font-mono"><%= stat.ai_model || "Unknown" %></td>
+              <td class="py-3 px-4 text-purple-300 text-right"><%= number_with_delimiter(stat.request_count) %></td>
+              <td class="py-3 px-4 text-purple-300 text-right"><%= stat.avg_latency ? "#{stat.avg_latency.round(0)}ms" : "N/A" %></td>
+            </tr>
+          <% end %>
+          <% if @model_usage_stats.empty? %>
+            <tr>
+              <td colspan="3" class="py-8 text-center text-purple-300">No usage data available</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Configuration Status -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+    <!-- OpenAI Configuration -->
+    <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8">
+      <div class="flex items-center gap-4 mb-6">
+        <svg class="w-10 h-10 text-purple-300" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073z"/>
+        </svg>
+        <div>
+          <h2 class="text-2xl font-bold text-white">OpenAI</h2>
+          <div class="flex items-center gap-2 mt-1">
+            <% if @openai_available %>
+              <span class="flex items-center gap-2 text-green-400 text-sm">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                Connected
+              </span>
+            <% else %>
+              <span class="flex items-center gap-2 text-red-400 text-sm">
+                <span class="w-2 h-2 bg-red-500 rounded-full"></span>
+                Not Configured
+              </span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="bg-slate-900/50 p-4 rounded-xl">
+          <div class="text-purple-300 text-sm mb-1">Text Model</div>
+          <div class="text-white font-mono"><%= @openai_config[:text_model] %></div>
+        </div>
+        <div class="bg-slate-900/50 p-4 rounded-xl">
+          <div class="text-purple-300 text-sm mb-1">Embedding Model</div>
+          <div class="text-white font-mono"><%= @openai_config[:embedding_model] %></div>
+        </div>
+        <div class="bg-slate-900/50 p-4 rounded-xl">
+          <div class="text-purple-300 text-sm mb-1">Image Model</div>
+          <div class="text-white font-mono"><%= @openai_config[:image_model] %></div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-slate-900/50 p-4 rounded-xl">
+            <div class="text-purple-300 text-sm mb-1">Max Tokens</div>
+            <div class="text-white"><%= number_with_delimiter(@openai_config[:max_tokens]) %></div>
+          </div>
+          <div class="bg-slate-900/50 p-4 rounded-xl">
+            <div class="text-purple-300 text-sm mb-1">Temperature</div>
+            <div class="text-white"><%= @openai_config[:temperature] %></div>
+          </div>
+        </div>
+      </div>
+
+      <% unless @openai_available %>
+        <div class="mt-6 p-4 bg-yellow-500/20 border border-yellow-400/50 rounded-xl">
+          <p class="text-yellow-300 text-sm">
+            Set <code class="bg-slate-900/50 px-2 py-1 rounded">OPENAI_API_KEY</code> environment variable to enable OpenAI services.
+          </p>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Ollama Configuration -->
+    <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8">
+      <div class="flex items-center gap-4 mb-6">
+        <svg class="w-10 h-10 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+        </svg>
+        <div>
+          <h2 class="text-2xl font-bold text-white">Ollama (Local)</h2>
+          <div class="flex items-center gap-2 mt-1">
+            <% if @ollama_available %>
+              <span class="flex items-center gap-2 text-green-400 text-sm">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                Connected
+              </span>
+            <% else %>
+              <span class="flex items-center gap-2 text-yellow-400 text-sm">
+                <span class="w-2 h-2 bg-yellow-500 rounded-full"></span>
+                Offline
+              </span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="bg-slate-900/50 p-4 rounded-xl">
+          <div class="text-purple-300 text-sm mb-1">Base URL</div>
+          <div class="text-white font-mono text-sm"><%= @ollama_config[:base_url] %></div>
+        </div>
+        <div class="bg-slate-900/50 p-4 rounded-xl">
+          <div class="text-purple-300 text-sm mb-1">Text Model</div>
+          <div class="text-white font-mono"><%= @ollama_config[:text_model] %></div>
+        </div>
+        <div class="bg-slate-900/50 p-4 rounded-xl">
+          <div class="text-purple-300 text-sm mb-1">Embedding Model</div>
+          <div class="text-white font-mono"><%= @ollama_config[:embedding_model] %></div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-slate-900/50 p-4 rounded-xl">
+            <div class="text-purple-300 text-sm mb-1">Timeout</div>
+            <div class="text-white"><%= @ollama_config[:timeout] %>s</div>
+          </div>
+          <div class="bg-slate-900/50 p-4 rounded-xl">
+            <div class="text-purple-300 text-sm mb-1">Max Retries</div>
+            <div class="text-white"><%= @ollama_config[:max_retries] %></div>
+          </div>
+        </div>
+      </div>
+
+      <% unless @ollama_available %>
+        <div class="mt-6 p-4 bg-blue-500/20 border border-blue-400/50 rounded-xl">
+          <p class="text-blue-300 text-sm">
+            Ollama is not running. Start Ollama to use local AI models with zero API costs.
+          </p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Available Models -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- OpenAI Models -->
+    <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8">
+      <h3 class="text-xl font-bold text-white mb-6">OpenAI Models</h3>
+      <div class="space-y-3">
+        <% @openai_models.each do |model| %>
+          <div class="bg-slate-900/50 p-4 rounded-xl">
+            <div class="flex items-start justify-between mb-2">
+              <div>
+                <div class="font-semibold text-white"><%= model[:name] %></div>
+                <div class="text-purple-300 text-sm"><%= model[:id] %></div>
+              </div>
+              <span class="px-2 py-1 bg-purple-500/20 text-purple-300 text-xs rounded-lg whitespace-nowrap">
+                <%= model[:type] %>
+              </span>
+            </div>
+            <% if model[:context_window] %>
+              <div class="text-purple-300 text-xs mb-1">Context: <%= model[:context_window] %></div>
+            <% end %>
+            <% if model[:capabilities] %>
+              <div class="flex flex-wrap gap-1 mt-2">
+                <% model[:capabilities].each do |cap| %>
+                  <span class="px-2 py-0.5 bg-indigo-500/20 text-indigo-300 text-xs rounded">
+                    <%= cap %>
+                  </span>
+                <% end %>
+              </div>
+            <% end %>
+            <% if model[:pricing] %>
+              <div class="text-purple-300/70 text-xs mt-2">
+                <%= model[:pricing] %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Ollama Models -->
+    <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8">
+      <h3 class="text-xl font-bold text-white mb-6">Ollama Models (Local)</h3>
+      <div class="space-y-3">
+        <% if @ollama_models %>
+          <% @ollama_models.each do |model| %>
+            <div class="bg-slate-900/50 p-4 rounded-xl">
+              <div class="flex items-start justify-between mb-2">
+                <div>
+                  <div class="font-semibold text-white flex items-center gap-2">
+                    <%= model[:name] %>
+                    <span class="px-2 py-0.5 bg-green-500/20 text-green-300 text-xs rounded">LOCAL</span>
+                  </div>
+                  <div class="text-purple-300 text-sm"><%= model[:id] %></div>
+                </div>
+                <span class="px-2 py-1 bg-purple-500/20 text-purple-300 text-xs rounded-lg whitespace-nowrap">
+                  <%= model[:type] %>
+                </span>
+              </div>
+              <% if model[:parameters] %>
+                <div class="text-purple-300 text-xs mb-1">Parameters: <%= model[:parameters] %></div>
+              <% end %>
+              <% if model[:context_window] %>
+                <div class="text-purple-300 text-xs mb-1">Context: <%= model[:context_window] %></div>
+              <% end %>
+              <% if model[:capabilities] %>
+                <div class="flex flex-wrap gap-1 mt-2">
+                  <% model[:capabilities].each do |cap| %>
+                    <span class="px-2 py-0.5 bg-indigo-500/20 text-indigo-300 text-xs rounded">
+                      <%= cap %>
+                    </span>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="text-center text-purple-300 py-8">
+            Ollama not available
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

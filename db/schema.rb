@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_17_195121) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_18_173211) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -221,6 +221,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_17_195121) do
     t.integer "monthly_limit"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "user_type"
+    t.boolean "active", default: true, null: false
     t.index ["api_token_digest"], name: "index_users_on_api_token_digest", unique: true
     t.index ["client_id", "email"], name: "index_users_on_client_id_and_email", unique: true
     t.index ["client_id"], name: "index_users_on_client_id"

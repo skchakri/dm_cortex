@@ -1,0 +1,77 @@
+<% content_for :page_title, "Import Orders" %>
+
+<div class="max-w-4xl">
+  <!-- Import Form Card -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8 mb-8">
+    <h2 class="text-xl font-bold text-white mb-6">Upload CSV File</h2>
+
+    <%= form_with url: import_csv_client_portal_orders_path, multipart: true, local: true, class: "space-y-6" do |f| %>
+      <div>
+        <label class="block text-sm font-medium text-purple-200 mb-2">
+          Select CSV File
+        </label>
+        <%= f.file_field :file, accept: ".csv", required: true, class: "block w-full text-sm text-purple-200
+          file:mr-4 file:py-2 file:px-4
+          file:rounded-lg file:border-0
+          file:text-sm file:font-semibold
+          file:bg-gradient-to-r file:from-purple-600 file:to-pink-600 file:text-white
+          hover:file:from-purple-700 hover:file:to-pink-700
+          file:cursor-pointer cursor-pointer" %>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <%= f.submit "Import Orders", class: "px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-purple-700 hover:to-indigo-700 transition-all shadow-lg" %>
+        <%= link_to "Cancel", client_portal_orders_path, class: "px-6 py-3 bg-slate-700/50 text-purple-200 font-semibold rounded-xl hover:bg-slate-700 transition-all" %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Instructions Card -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8">
+    <h3 class="text-lg font-bold text-white mb-4">CSV Format Instructions</h3>
+
+    <div class="space-y-4 text-purple-200">
+      <p>Your CSV file should have the following columns (header row required):</p>
+
+      <div class="bg-slate-900/50 p-4 rounded-xl font-mono text-sm overflow-x-auto">
+        <div class="text-green-400">user_email,order_number,order_date,total_amount,status,items</div>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="font-semibold text-white">Column Descriptions:</h4>
+        <ul class="list-disc list-inside space-y-1 ml-4">
+          <li><strong class="text-white">user_email</strong> (required): Email of the user who placed the order</li>
+          <li><strong class="text-white">order_number</strong> (optional): Unique order number (will generate if not provided)</li>
+          <li><strong class="text-white">order_date</strong> (optional): Order date in YYYY-MM-DD format (defaults to today)</li>
+          <li><strong class="text-white">total_amount</strong> (optional): Total order amount (defaults to 0)</li>
+          <li><strong class="text-white">status</strong> (optional): pending, completed, cancelled (defaults to 'pending')</li>
+          <li><strong class="text-white">items</strong> (optional): Comma-separated SKU:quantity pairs (e.g., "SKU1:2,SKU2:1")</li>
+        </ul>
+      </div>
+
+      <div class="mt-6">
+        <h4 class="font-semibold text-white mb-2">Example CSV:</h4>
+        <div class="bg-slate-900/50 p-4 rounded-xl font-mono text-xs overflow-x-auto">
+          <pre class="text-green-400">user_email,order_number,order_date,total_amount,status,items
+john@example.com,ORD-001,2025-01-15,149.97,completed,"SKU-001:2,SKU-003:1"
+jane@example.com,ORD-002,2025-01-16,79.99,pending,SKU-002:1
+bob@example.com,,2025-01-16,42.98,completed,"SKU-003:2"</pre>
+        </div>
+      </div>
+
+      <div class="mt-6 space-y-3">
+        <div class="p-4 bg-yellow-500/20 border border-yellow-400/50 rounded-xl">
+          <p class="text-sm text-yellow-300">
+            <strong>⚠️ Note:</strong> If a user with the provided email doesn't exist, they will be automatically created with a random password.
+          </p>
+        </div>
+
+        <div class="p-4 bg-blue-500/20 border border-blue-400/50 rounded-xl">
+          <p class="text-sm text-blue-300">
+            <strong>💡 Tip:</strong> The items column allows you to specify which products were in each order. This data can be used for AI-powered reorder and complementary product recommendations.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

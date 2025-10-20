@@ -38,5 +38,13 @@ module DmCortex
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    # Autoload app/middleware
+    config.autoload_paths << Rails.root.join("app/middleware")
+    config.eager_load_paths << Rails.root.join("app/middleware")
+
+    # Autoload app/services subdirectories
+    config.autoload_paths << Rails.root.join("app/services")
+    config.eager_load_paths << Rails.root.join("app/services")
   end
 end

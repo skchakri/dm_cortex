@@ -1,0 +1,150 @@
+<% content_for :page_title, "Client Settings: #{@client.name}" %>
+
+<% content_for :header_actions do %>
+  <%= link_to admin_client_path(@client), class: "px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium transition-colors flex items-center gap-2" do %>
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+    </svg>
+    Back to Client
+  <% end %>
+<% end %>
+
+<div class="max-w-7xl mx-auto">
+  <!-- Admin Notice -->
+  <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+    <div class="flex">
+      <div class="flex-shrink-0">
+        <svg class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+        </svg>
+      </div>
+      <div class="ml-3">
+        <p class="text-sm text-yellow-700">
+          <strong>Admin Mode:</strong> You are managing settings for <strong><%= @client.name %></strong>. All changes will be logged with your admin user (<strong><%= @admin_user %></strong>) and timestamp.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- AI Model Settings -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="p-3 bg-purple-100 rounded-lg">
+            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-gray-900">AI Model Configuration</h2>
+            <p class="text-sm text-gray-500">Manage the default AI model for this client</p>
+          </div>
+        </div>
+
+        <!-- Current Model Display -->
+        <div class="bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-lg p-4 mb-6">
+          <div class="text-sm font-medium text-gray-600 mb-1">Current Model</div>
+          <div class="text-2xl font-bold text-purple-900 font-mono"><%= @client.default_model %></div>
+        </div>
+
+        <%= form_with model: @client, url: update_settings_admin_client_path(@client), method: :patch, local: true, class: "space-y-6" do |f| %>
+          <% @available_models.each do |provider| %>
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                <% if provider[:provider] == "OpenAI" %>
+                  <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24"><path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073z"/></svg>
+                <% else %>
+                  <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
+                <% end %>
+                <%= provider[:provider] %>
+              </h3>
+
+              <div class="space-y-2">
+                <% provider[:models].each do |model| %>
+                  <label class="flex items-start gap-3 p-4 border-2 <%= @client.default_model == model[:id] ? 'border-purple-500 bg-purple-50' : 'border-gray-200 bg-white' %> rounded-lg cursor-pointer hover:border-purple-300 hover:bg-purple-50/50 transition-all">
+                    <%= f.radio_button :default_model, model[:id], class: "mt-1" %>
+                    <div class="flex-1 min-w-0">
+                      <div class="font-semibold text-gray-900"><%= model[:name] %></div>
+                      <div class="text-sm text-gray-600"><%= model[:description] %></div>
+                      <div class="mt-1">
+                        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                          <%= model[:type] %>
+                        </span>
+                      </div>
+                    </div>
+                  </label>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+
+          <div class="pt-4 flex items-center gap-3">
+            <%= f.submit "Update Client Settings", class: "px-6 py-3 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition-colors shadow-lg" %>
+            <%= link_to "Cancel", admin_client_path(@client), class: "px-6 py-3 bg-gray-200 text-gray-700 font-semibold rounded-lg hover:bg-gray-300 transition-colors" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Change History Sidebar -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-lg shadow p-6 sticky top-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Change History
+        </h3>
+
+        <% if @change_history && @change_history.any? %>
+          <div class="space-y-3 max-h-96 overflow-y-auto">
+            <% @change_history.each do |version| %>
+              <div class="border-l-2 border-purple-500 pl-3 pb-3">
+                <div class="text-xs text-gray-500">
+                  <%= version.created_at.strftime("%b %d, %Y %I:%M %p") %>
+                </div>
+                <div class="text-sm font-medium text-gray-900">
+                  <%= version.event.titleize %>
+                </div>
+                <% if version.changeset %>
+                  <div class="text-xs text-gray-600 mt-1">
+                    <% version.changeset.each do |field, (old_val, new_val)| %>
+                      <div class="bg-gray-50 p-2 rounded mt-1">
+                        <strong><%= field.humanize %>:</strong><br>
+                        <span class="text-red-600">- <%= old_val %></span><br>
+                        <span class="text-green-600">+ <%= new_val %></span>
+                      </div>
+                    <% end %>
+                  </div>
+                <% end %>
+                <% if version.whodunnit %>
+                  <div class="text-xs text-purple-600 mt-1">
+                    by <%= version.whodunnit %>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-sm text-gray-500 italic">
+            No change history available. Changes will be logged automatically.
+          </p>
+        <% end %>
+
+        <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+          <h4 class="text-sm font-semibold text-blue-900 mb-2">Audit Logging</h4>
+          <p class="text-xs text-blue-700">
+            All changes are logged with:
+          </p>
+          <ul class="text-xs text-blue-700 list-disc list-inside mt-2 space-y-1">
+            <li>Admin user email</li>
+            <li>Timestamp</li>
+            <li>Old & new values</li>
+            <li>Client information</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

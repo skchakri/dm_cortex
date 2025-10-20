@@ -1,0 +1,176 @@
+<% content_for :page_title, "Products" %>
+
+<% content_for :header_actions do %>
+  <div class="flex items-center gap-3">
+    <% if @products_without_embeddings > 0 %>
+      <%= link_to bulk_generate_embeddings_client_portal_products_path, method: :post, data: { turbo_method: :post, turbo_confirm: "Generate embeddings for #{@products_without_embeddings} products?" }, class: "px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 font-medium transition-colors flex items-center gap-2" do %>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        Generate All Embeddings (<%= @products_without_embeddings %>)
+      <% end %>
+    <% end %>
+    <%= link_to new_client_portal_product_path, class: "px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium transition-colors flex items-center gap-2" do %>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Add Product
+    <% end %>
+  </div>
+<% end %>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-gray-600">Total Products</p>
+        <p class="text-3xl font-bold text-gray-900 mt-2"><%= number_with_delimiter(@total_products) %></p>
+      </div>
+      <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-gray-600">With Embeddings</p>
+        <p class="text-3xl font-bold text-green-600 mt-2"><%= number_with_delimiter(@products_with_embeddings) %></p>
+        <% if @total_products > 0 %>
+          <p class="text-sm text-gray-500 mt-1"><%= ((@products_with_embeddings.to_f / @total_products) * 100).round(1) %>% complete</p>
+        <% end %>
+      </div>
+      <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-gray-600">Pending Embeddings</p>
+        <p class="text-3xl font-bold text-orange-600 mt-2"><%= number_with_delimiter(@products_without_embeddings) %></p>
+      </div>
+      <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+        <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Products Table -->
+<div class="bg-white rounded-lg shadow">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SKU</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Market</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Embedding</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <% if @products.any? %>
+          <% @products.each do |product| %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-6 py-4">
+                <div>
+                  <div class="text-sm font-medium text-gray-900"><%= product.name %></div>
+                  <div class="text-sm text-gray-500 truncate max-w-xs"><%= product.description %></div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="text-sm font-mono text-gray-700"><%= product.sku %></span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= product.client_market&.market_id || 'N/A' %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <%= product.price.format %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <% if product.embedding.present? %>
+                  <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                    ✓ Generated
+                  </span>
+                  <% if product.embedding_generated_at %>
+                    <p class="text-xs text-gray-400 mt-1"><%= time_ago_in_words(product.embedding_generated_at) %> ago</p>
+                  <% end %>
+                <% else %>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-orange-100 text-orange-800">
+                      Pending
+                    </span>
+                    <%= link_to generate_embedding_client_portal_product_path(product), method: :post, data: { turbo_method: :post }, class: "text-xs text-indigo-600 hover:text-indigo-900" do %>
+                      Generate
+                    <% end %>
+                  </div>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <div class="flex items-center gap-3">
+                  <%= link_to client_portal_product_path(product), class: "text-indigo-600 hover:text-indigo-900" do %>
+                    View
+                  <% end %>
+                  <%= link_to edit_client_portal_product_path(product), class: "text-gray-600 hover:text-gray-900" do %>
+                    Edit
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td colspan="6" class="px-6 py-12 text-center">
+              <svg class="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+              <p class="text-gray-500 font-medium">No products yet</p>
+              <p class="text-sm text-gray-400 mt-1">Get started by adding your first product</p>
+              <%= link_to new_client_portal_product_path, class: "mt-4 inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium transition-colors" do %>
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Add Product
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if @products.any? && @products.respond_to?(:total_pages) && @products.total_pages > 1 %>
+    <div class="px-6 py-4 border-t border-gray-200">
+      <div class="flex items-center justify-between">
+        <div class="text-sm text-gray-500">
+          Showing <%= @products.offset_value + 1 %> to <%= [@products.offset_value + @products.limit_value, @products.total_count].min %> of <%= @products.total_count %> products
+        </div>
+        <div class="flex gap-2">
+          <% if @products.prev_page %>
+            <%= link_to client_portal_products_path(page: @products.prev_page), class: "px-3 py-1 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-50" do %>
+              Previous
+            <% end %>
+          <% end %>
+          <% if @products.next_page %>
+            <%= link_to client_portal_products_path(page: @products.next_page), class: "px-3 py-1 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-50" do %>
+              Next
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

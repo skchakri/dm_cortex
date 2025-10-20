@@ -48,6 +48,7 @@ gem "actiontext", "~> 8.0"
 # API & Serialization
 gem "rack-cors", "~> 2.0"
 gem "pagy", "~> 6.0"
+gem "kaminari", "~> 1.2"
 
 # Audit Logging
 gem "paper_trail", "~> 15.0"

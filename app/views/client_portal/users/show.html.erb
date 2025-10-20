@@ -1,0 +1,204 @@
+<% content_for :page_title, @user.email %>
+
+<% content_for :header_actions do %>
+  <div class="flex items-center gap-3">
+    <%= link_to "Edit User", edit_client_portal_user_path(@user), class: "px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700" %>
+    <% if @user.id != current_user.id %>
+      <%= button_to "Delete", client_portal_user_path(@user), method: :delete, data: { confirm: "Are you sure you want to delete this user? This action cannot be undone." }, class: "px-4 py-2 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700" %>
+    <% end %>
+  </div>
+<% end %>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Main Info -->
+  <div class="lg:col-span-2 space-y-6">
+    <!-- User Details -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-6 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">User Details</h3>
+      </div>
+      <div class="p-6">
+        <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Email</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @user.email %></dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Role</dt>
+            <dd class="mt-1">
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">
+                <%= @user.role.titleize %>
+              </span>
+            </dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Status</dt>
+            <dd class="mt-1">
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= @user.status == 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' %>">
+                <%= @user.status %>
+              </span>
+            </dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Monthly API Limit</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              <%= @user.monthly_limit ? number_with_delimiter(@user.monthly_limit) : "Unlimited" %>
+            </dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Created</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @user.created_at.strftime("%B %d, %Y at %I:%M %p") %></dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Last Sign In</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              <%= @user.last_sign_in_at ? @user.last_sign_in_at.strftime("%B %d, %Y at %I:%M %p") : "Never" %>
+            </dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Sign In Count</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= number_with_delimiter(@user.sign_in_count) %></dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Last Sign In IP</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @user.last_sign_in_ip || "N/A" %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- API Token -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-6 border-b border-gray-200 flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-gray-900">API Access</h3>
+        <% if @user.api_token_digest.present? %>
+          <%= button_to "Revoke Token", revoke_api_token_client_portal_user_path(@user), method: :delete, data: { confirm: "Are you sure you want to revoke this API token? The user will need a new token to access the API." }, class: "px-3 py-1 text-sm bg-red-600 text-white rounded hover:bg-red-700" %>
+        <% else %>
+          <%= button_to "Generate Token", generate_api_token_client_portal_user_path(@user), method: :post, class: "px-3 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700" %>
+        <% end %>
+      </div>
+      <div class="p-6">
+        <% if @user.api_token_digest.present? %>
+          <div class="flex items-center gap-3">
+            <div class="flex-1">
+              <p class="text-sm text-gray-500 mb-1">Token Status</p>
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                Active
+              </span>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm text-gray-500 mb-1">Token Hash</p>
+              <p class="text-xs font-mono text-gray-900"><%= @user.api_token_digest[0..15] %>...</p>
+            </div>
+          </div>
+          <div class="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded">
+            <p class="text-xs text-yellow-800">
+              For security reasons, the full API token is only displayed once when generated. Store it securely.
+            </p>
+          </div>
+        <% else %>
+          <div class="text-center py-8">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <p class="mt-2 text-sm text-gray-500">No API token generated</p>
+            <p class="mt-1 text-xs text-gray-400">Generate a token to enable API access for this user</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Usage Statistics -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-6 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">API Usage This Month</h3>
+      </div>
+      <div class="p-6">
+        <% if @user.monthly_limit %>
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-medium text-gray-700">Requests</span>
+              <span class="text-sm font-medium text-gray-900">
+                <%= number_with_delimiter(@user.current_month_usage) %> / <%= number_with_delimiter(@user.monthly_limit) %>
+              </span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <% usage_pct = @user.monthly_limit > 0 ? (@user.current_month_usage.to_f / @user.monthly_limit * 100).round : 0 %>
+              <% color = usage_pct >= 90 ? 'bg-red-500' : usage_pct >= 75 ? 'bg-yellow-500' : 'bg-green-500' %>
+              <div class="<%= color %> h-2 rounded-full" style="width: <%= [usage_pct, 100].min %>%"></div>
+            </div>
+            <p class="text-xs text-gray-500 mt-1"><%= usage_pct %>% used</p>
+          </div>
+        <% else %>
+          <p class="text-sm text-gray-500 mb-4">Unlimited requests</p>
+          <div class="text-2xl font-bold text-gray-900">
+            <%= number_with_delimiter(@user.current_month_usage) %>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">requests this month</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="lg:col-span-1 space-y-6">
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+      <div class="space-y-2">
+        <%= link_to edit_client_portal_user_path(@user), class: "flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          Edit User
+        <% end %>
+
+        <% if @user.api_token_digest.blank? %>
+          <%= button_to generate_api_token_client_portal_user_path(@user), method: :post, class: "w-full flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg" do %>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+            </svg>
+            Generate API Token
+          <% end %>
+        <% else %>
+          <%= button_to revoke_api_token_client_portal_user_path(@user), method: :delete, data: { confirm: "Are you sure?" }, class: "w-full flex items-center gap-3 px-4 py-2 text-sm text-red-700 hover:bg-red-50 rounded-lg" do %>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Revoke API Token
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent AI Requests</h3>
+      <% recent_requests = AiRequest.where(user: @user).order(created_at: :desc).limit(5) %>
+      <% if recent_requests.any? %>
+        <div class="space-y-3">
+          <% recent_requests.each do |request| %>
+            <div class="text-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-medium text-gray-900"><%= request.request_type.titleize %></span>
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= request.status == 'completed' ? 'bg-green-100 text-green-800' : request.status == 'failed' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800' %>">
+                  <%= request.status %>
+                </span>
+              </div>
+              <p class="text-xs text-gray-500 mt-1"><%= time_ago_in_words(request.created_at) %> ago</p>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-sm text-gray-500">No recent activity</p>
+      <% end %>
+    </div>
+  </div>
+</div>

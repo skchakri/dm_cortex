@@ -1,0 +1,247 @@
+<% content_for :page_title, @client.name %>
+
+<% content_for :header_actions do %>
+  <div class="flex items-center gap-3">
+    <%= link_to "Edit Client", edit_admin_client_path(@client), class: "px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700" %>
+    <%= button_to "Delete", admin_client_path(@client), method: :delete, data: { confirm: "Are you sure you want to delete this client? This action cannot be undone." }, class: "px-4 py-2 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700" %>
+  </div>
+<% end %>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Main Info -->
+  <div class="lg:col-span-2 space-y-6">
+    <!-- Client Details -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-6 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">Client Details</h3>
+      </div>
+      <div class="p-6">
+        <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Client Name</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @client.name %></dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Slug</dt>
+            <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @client.slug %></dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Email</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @client.email %></dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Business Type</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @client.business_type || "N/A" %></dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Time Zone</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @client.time_zone %></dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Status</dt>
+            <dd class="mt-1">
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= @client.status == 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' %>">
+                <%= @client.status %>
+              </span>
+            </dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Created</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @client.created_at.strftime("%B %d, %Y at %I:%M %p") %></dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Last Updated</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @client.updated_at.strftime("%B %d, %Y at %I:%M %p") %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Quotas & Limits -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-6 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">Quotas & Limits</h3>
+      </div>
+      <div class="p-6">
+        <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Monthly Token Quota</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              <%= @client.monthly_token_quota ? number_with_delimiter(@client.monthly_token_quota) + " tokens" : "Unlimited" %>
+            </dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Monthly Image Quota</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              <%= @client.image_quota ? number_with_delimiter(@client.image_quota) + " images" : "Unlimited" %>
+            </dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Default Model</dt>
+            <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @client.default_model || "N/A" %></dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Total Products</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= number_with_delimiter(@client.client_products.count) %> products</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Usage Statistics -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-6 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">Resource Counts</h3>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Users -->
+          <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-medium text-gray-700">Active Users</span>
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            </div>
+            <p class="text-2xl font-bold text-gray-900"><%= @client.users.count %></p>
+            <p class="text-xs text-gray-600 mt-1">Total users</p>
+          </div>
+
+          <!-- Products -->
+          <div class="bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-lg border border-green-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-medium text-gray-700">Products</span>
+              <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <p class="text-2xl font-bold text-gray-900"><%= @client.client_products.count %></p>
+            <p class="text-xs text-gray-600 mt-1">Total products</p>
+          </div>
+
+          <!-- Orders -->
+          <div class="bg-gradient-to-br from-purple-50 to-pink-50 p-4 rounded-lg border border-purple-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-medium text-gray-700">Orders</span>
+              <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <p class="text-2xl font-bold text-gray-900"><%= @client.orders.count %></p>
+            <p class="text-xs text-gray-600 mt-1">Total orders</p>
+          </div>
+
+          <!-- AI Requests -->
+          <div class="bg-gradient-to-br from-orange-50 to-amber-50 p-4 rounded-lg border border-orange-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-medium text-gray-700">AI Requests</span>
+              <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <p class="text-2xl font-bold text-gray-900"><%= @client.ai_requests.count %></p>
+            <p class="text-xs text-gray-600 mt-1">All time</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Users -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-6 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">Recent Users</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <% if @client.users.any? %>
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <% @client.users.order(created_at: :desc).limit(5).each do |user| %>
+                <tr>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= user.email %></td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= user.role.titleize %></td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= user.status == 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' %>">
+                      <%= user.status %>
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= user.created_at.strftime("%b %d, %Y") %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <div class="p-6 text-center text-gray-500">
+            No users yet
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="lg:col-span-1 space-y-6">
+    <!-- Quick Stats -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Stats</h3>
+      <div class="space-y-4">
+        <div>
+          <p class="text-sm text-gray-500">Total Users</p>
+          <p class="text-2xl font-bold text-gray-900"><%= @client.users.count %></p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-500">Total Products</p>
+          <p class="text-2xl font-bold text-gray-900"><%= @client.client_products.count %></p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-500">Total Orders</p>
+          <p class="text-2xl font-bold text-gray-900"><%= @client.orders.count %></p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-500">AI Requests (All Time)</p>
+          <p class="text-2xl font-bold text-gray-900"><%= @client.ai_requests.count %></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent AI Requests</h3>
+      <% recent_requests = @client.ai_requests.order(created_at: :desc).limit(5) %>
+      <% if recent_requests.any? %>
+        <div class="space-y-3">
+          <% recent_requests.each do |request| %>
+            <div class="text-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-medium text-gray-900"><%= request.request_type.titleize %></span>
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= request.status == 'completed' ? 'bg-green-100 text-green-800' : request.status == 'failed' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800' %>">
+                  <%= request.status %>
+                </span>
+              </div>
+              <p class="text-xs text-gray-500 mt-1"><%= time_ago_in_words(request.created_at) %> ago</p>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-sm text-gray-500">No recent activity</p>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Client Portal - DM Cortex</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="turbo-visit-control" content="reload">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900">
+    <div class="min-h-screen flex">
+      <!-- Sidebar -->
+      <aside class="w-64 bg-gradient-to-b from-indigo-900 to-purple-900 text-white flex flex-col shadow-2xl border-r border-purple-700/30">
+        <div class="p-6 border-b border-purple-700/30">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-xl font-bold">DM Cortex</h1>
+              <p class="text-xs text-purple-300"><%= current_client.name %></p>
+            </div>
+          </div>
+        </div>
+
+        <nav class="flex-1 p-4">
+          <ul class="space-y-2">
+            <li>
+              <%= link_to client_portal_dashboard_path, class: "flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-purple-700/40 #{'bg-gradient-to-r from-purple-600/50 to-pink-600/50 shadow-lg' if current_page?(client_portal_dashboard_path)}" do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span class="font-medium">Dashboard</span>
+              <% end %>
+            </li>
+            <li>
+              <%= link_to client_portal_users_path, class: "flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-purple-700/40 #{'bg-gradient-to-r from-purple-600/50 to-pink-600/50 shadow-lg' if controller_name == 'users'}" do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <span class="font-medium">Users</span>
+              <% end %>
+            </li>
+            <li>
+              <%= link_to client_portal_products_path, class: "flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-purple-700/40 #{'bg-gradient-to-r from-purple-600/50 to-pink-600/50 shadow-lg' if controller_name == 'products'}" do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+                <span class="font-medium">Products</span>
+              <% end %>
+            </li>
+
+            <!-- AI & Analytics Section -->
+            <li class="pt-4">
+              <div class="px-4 pb-2 text-xs font-semibold text-purple-400 uppercase tracking-wider">
+                Configuration
+              </div>
+            </li>
+            <li>
+              <%= link_to client_portal_settings_path, class: "flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-purple-700/40 #{'bg-gradient-to-r from-purple-600/50 to-pink-600/50 shadow-lg' if controller_name == 'settings'}" do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="font-medium">Settings</span>
+              <% end %>
+            </li>
+            <li>
+              <%= link_to client_portal_usage_analytics_path, class: "flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-purple-700/40 #{'bg-gradient-to-r from-purple-600/50 to-pink-600/50 shadow-lg' if controller_name == 'usage_analytics'}" do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span class="font-medium">Usage Analytics</span>
+              <% end %>
+            </li>
+            <li>
+              <%= link_to client_portal_api_docs_path, class: "flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:bg-purple-700/40 #{'bg-gradient-to-r from-purple-600/50 to-pink-600/50 shadow-lg' if controller_name == 'api_docs'}" do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="font-medium">API Docs</span>
+              <% end %>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="p-4 border-t border-purple-700/30">
+          <div class="flex items-center gap-3 px-4 py-2 bg-purple-700/30 rounded-xl">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-sm font-bold shadow-lg">
+              <%= current_user.email[0].upcase %>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium truncate"><%= current_user.email %></p>
+              <p class="text-xs text-purple-300">Client Admin</p>
+            </div>
+          </div>
+          <%= button_to destroy_user_session_path, method: :delete, class: "w-full mt-3 px-4 py-2.5 text-sm font-medium text-purple-200 hover:text-white hover:bg-purple-700/50 rounded-xl transition-all" do %>
+            <span class="flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              Sign out
+            </span>
+          <% end %>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 flex flex-col">
+        <!-- Header -->
+        <header class="bg-indigo-900/50 backdrop-blur-sm shadow-xl border-b border-purple-700/30 p-6">
+          <div class="flex items-center justify-between">
+            <h2 class="text-2xl font-bold bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent"><%= yield :page_title %></h2>
+            <%= yield :header_actions %>
+          </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="flex-1 p-6 overflow-y-auto">
+          <% if notice %>
+            <div class="mb-4 p-4 bg-green-500/20 border border-green-400/50 text-green-300 rounded-xl backdrop-blur-sm">
+              <%= notice %>
+            </div>
+          <% end %>
+
+          <% if alert %>
+            <div class="mb-4 p-4 bg-red-500/20 border border-red-400/50 text-red-300 rounded-xl backdrop-blur-sm">
+              <%= alert %>
+            </div>
+          <% end %>
+
+          <% if flash[:api_token] %>
+            <div class="mb-4 p-4 bg-yellow-500/20 border border-yellow-400/50 text-yellow-300 rounded-xl backdrop-blur-sm">
+              <p class="font-semibold mb-2">API Token Generated:</p>
+              <div class="bg-slate-900/50 p-3 rounded-lg border border-yellow-400/30 font-mono text-sm break-all text-white">
+                <%= flash[:api_token] %>
+              </div>
+              <p class="text-xs mt-2 text-yellow-200">Save this token securely. It won't be shown again.</p>
+            </div>
+          <% end %>
+
+          <%= yield %>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

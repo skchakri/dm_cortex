@@ -1,0 +1,235 @@
+<% content_for :page_title, "System Dashboard" %>
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+  <!-- Total Clients -->
+  <div class="bg-slate-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-6 hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 card-hover">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-purple-200">Total Clients</p>
+        <p class="text-3xl font-bold text-white mt-2"><%= @stats[:total_clients] %></p>
+        <p class="text-sm text-green-400 mt-1"><%= @stats[:active_clients] %> active</p>
+      </div>
+      <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Users -->
+  <div class="bg-slate-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-6 hover:shadow-2xl hover:shadow-green-500/20 transition-all duration-300 card-hover">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-purple-200">Total Users</p>
+        <p class="text-3xl font-bold text-white mt-2"><%= number_with_delimiter(@stats[:total_users]) %></p>
+      </div>
+      <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Requests (This Month) -->
+  <div class="bg-slate-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-6 hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 card-hover">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-purple-200">AI Requests</p>
+        <p class="text-3xl font-bold text-white mt-2"><%= number_with_delimiter(@stats[:ai_requests_this_month]) %></p>
+        <p class="text-sm text-purple-300 mt-1">This month</p>
+      </div>
+      <div class="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center shadow-lg">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tokens Used (This Month) -->
+  <div class="bg-slate-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-6 hover:shadow-2xl hover:shadow-orange-500/20 transition-all duration-300 card-hover">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-purple-200">Tokens Used</p>
+        <p class="text-3xl font-bold text-white mt-2"><%= number_with_delimiter(@stats[:tokens_this_month]) %></p>
+        <p class="text-sm text-purple-300 mt-1">This month</p>
+      </div>
+      <div class="w-14 h-14 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl flex items-center justify-center shadow-lg">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+  <!-- Top Clients by Usage -->
+  <div class="bg-slate-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl">
+    <div class="p-6 border-b border-purple-500/20">
+      <h3 class="text-lg font-semibold text-white">Top Clients by Token Usage</h3>
+    </div>
+    <div class="p-6">
+      <% if @top_clients_by_usage.any? %>
+        <ul class="space-y-4">
+          <% @top_clients_by_usage.each do |data| %>
+            <li class="flex items-center justify-between p-3 bg-slate-700/30 rounded-xl hover:bg-slate-700/50 transition-colors">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-sm font-bold text-white shadow-lg">
+                  <%= data[:client].name[0..1].upcase %>
+                </div>
+                <div>
+                  <p class="font-medium text-white"><%= data[:client].name %></p>
+                  <p class="text-sm text-purple-300"><%= data[:client].email %></p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="font-semibold text-white"><%= number_with_delimiter(data[:tokens]) %></p>
+                <p class="text-xs text-purple-300">tokens</p>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-purple-300 text-center py-8">No usage data yet</p>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Request Status Distribution -->
+  <div class="bg-slate-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl">
+    <div class="p-6 border-b border-purple-500/20">
+      <h3 class="text-lg font-semibold text-white">Request Status</h3>
+    </div>
+    <div class="p-6">
+      <div class="space-y-6">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-medium text-purple-200">Completed</span>
+            <span class="text-sm font-semibold text-green-400"><%= number_with_delimiter(@stats[:completed_requests]) %></span>
+          </div>
+          <div class="w-full bg-slate-700/50 rounded-full h-3">
+            <% total = @stats[:completed_requests] + @stats[:failed_requests] + @stats[:pending_requests] %>
+            <% completed_pct = total > 0 ? (@stats[:completed_requests].to_f / total * 100).round : 0 %>
+            <div class="bg-gradient-to-r from-green-500 to-emerald-500 h-3 rounded-full shadow-lg" style="width: <%= completed_pct %>%"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-medium text-purple-200">Failed</span>
+            <span class="text-sm font-semibold text-red-400"><%= number_with_delimiter(@stats[:failed_requests]) %></span>
+          </div>
+          <div class="w-full bg-slate-700/50 rounded-full h-3">
+            <% failed_pct = total > 0 ? (@stats[:failed_requests].to_f / total * 100).round : 0 %>
+            <div class="bg-gradient-to-r from-red-500 to-rose-500 h-3 rounded-full shadow-lg" style="width: <%= failed_pct %>%"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-medium text-purple-200">Pending</span>
+            <span class="text-sm font-semibold text-yellow-400"><%= number_with_delimiter(@stats[:pending_requests]) %></span>
+          </div>
+          <div class="w-full bg-slate-700/50 rounded-full h-3">
+            <% pending_pct = total > 0 ? (@stats[:pending_requests].to_f / total * 100).round : 0 %>
+            <div class="bg-gradient-to-r from-yellow-500 to-orange-500 h-3 rounded-full shadow-lg" style="width: <%= pending_pct %>%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Clients -->
+<div class="bg-slate-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl mb-6">
+  <div class="p-6 border-b border-purple-500/20 flex items-center justify-between">
+    <h3 class="text-lg font-semibold text-white">Recent Clients</h3>
+    <%= link_to "View All", admin_clients_path, class: "text-sm text-purple-300 hover:text-purple-100 font-medium transition-colors" %>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-purple-500/20">
+      <thead class="bg-slate-700/30">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-purple-200 uppercase tracking-wider">Client</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-purple-200 uppercase tracking-wider">Status</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-purple-200 uppercase tracking-wider">Token Quota</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-purple-200 uppercase tracking-wider">Created</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-purple-200 uppercase tracking-wider">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-purple-500/20">
+        <% @recent_clients.each do |client| %>
+          <tr class="hover:bg-slate-700/30 transition-colors">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div>
+                <div class="text-sm font-medium text-white"><%= client.name %></div>
+                <div class="text-sm text-purple-300"><%= client.email %></div>
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <%= client.status == 'active' ? 'bg-green-500/20 text-green-300 border border-green-400/50' : 'bg-gray-500/20 text-gray-300 border border-gray-400/50' %>">
+                <%= client.status %>
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-purple-200">
+              <%= number_with_delimiter(client.monthly_token_quota) %> / month
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-purple-200">
+              <%= client.created_at.strftime("%b %d, %Y") %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <%= link_to "View", admin_client_path(client), class: "text-purple-400 hover:text-purple-200 transition-colors" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Recent AI Requests -->
+<div class="bg-slate-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl">
+  <div class="p-6 border-b border-purple-500/20">
+    <h3 class="text-lg font-semibold text-white">Recent AI Requests</h3>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-purple-500/20">
+      <thead class="bg-slate-700/30">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-purple-200 uppercase tracking-wider">Client</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-purple-200 uppercase tracking-wider">Type</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-purple-200 uppercase tracking-wider">Status</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-purple-200 uppercase tracking-wider">Tokens</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-purple-200 uppercase tracking-wider">Time</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-purple-500/20">
+        <% @recent_requests.each do |request| %>
+          <tr class="hover:bg-slate-700/30 transition-colors">
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-white font-medium">
+              <%= request.client.name %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-purple-200">
+              <%= request.request_type.titleize %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <%= request.status == 'completed' ? 'bg-green-500/20 text-green-300 border border-green-400/50' : request.status == 'failed' ? 'bg-red-500/20 text-red-300 border border-red-400/50' : 'bg-yellow-500/20 text-yellow-300 border border-yellow-400/50' %>">
+                <%= request.status %>
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-purple-200">
+              <%= number_with_delimiter(request.input_tokens + (request.ai_response&.output_tokens || 0)) %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-purple-200">
+              <%= time_ago_in_words(request.created_at) %> ago
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,189 @@
+<% content_for :page_title, "API Documentation" %>
+
+<div class="max-w-7xl">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-white mb-2">API Documentation</h1>
+    <p class="text-purple-200">Complete reference for all available API endpoints with sample requests and responses</p>
+  </div>
+
+  <!-- Authentication Info -->
+  <div class="bg-gradient-to-br from-purple-600/40 to-pink-600/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8 mb-8">
+    <div class="flex items-start gap-4">
+      <div class="p-3 bg-purple-500/30 rounded-xl">
+        <svg class="w-8 h-8 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+        </svg>
+      </div>
+      <div class="flex-1">
+        <h2 class="text-2xl font-bold text-white mb-4">Authentication</h2>
+        <p class="text-purple-200 mb-4">All API requests require a bearer token for authentication. Include your token in the Authorization header:</p>
+
+        <div class="bg-slate-900/50 rounded-lg p-4 font-mono text-sm mb-4">
+          <div class="text-purple-300 mb-2">Authorization: Bearer <%= @sample_token %></div>
+        </div>
+
+        <% if current_user.api_token_digest.present? %>
+          <div class="flex items-center gap-2 text-green-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="font-semibold">Your API token is active</span>
+          </div>
+        <% else %>
+          <div class="flex items-center gap-2 text-yellow-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span class="font-semibold">No API token generated yet</span>
+            <%= link_to "Generate token in Settings", client_portal_settings_path, class: "ml-2 underline" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Base URL Info -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-6 mb-8">
+    <h3 class="text-lg font-semibold text-white mb-3">API Base URL</h3>
+    <div class="bg-slate-900/50 rounded-lg p-4 font-mono text-purple-300">
+      <%= @api_base_url %>/api/v1
+    </div>
+  </div>
+
+  <!-- Endpoints by Category -->
+  <% @endpoints.each_with_index do |category_data, category_index| %>
+    <div class="mb-8">
+      <h2 class="text-2xl font-bold text-white mb-4 flex items-center gap-3">
+        <span class="w-10 h-10 bg-purple-500/30 rounded-lg flex items-center justify-center text-purple-300 font-bold">
+          <%= category_index + 1 %>
+        </span>
+        <%= category_data[:category] %>
+      </h2>
+
+      <div class="space-y-6">
+        <% category_data[:endpoints].each do |endpoint| %>
+          <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl overflow-hidden">
+            <!-- Endpoint Header -->
+            <div class="p-6 border-b border-purple-500/30">
+              <div class="flex items-start justify-between mb-3">
+                <div class="flex-1">
+                  <div class="flex items-center gap-3 mb-2">
+                    <span class="px-3 py-1 bg-<%= endpoint[:method] == 'GET' ? 'green' : endpoint[:method] == 'POST' ? 'blue' : 'yellow' %>-500/30 text-<%= endpoint[:method] == 'GET' ? 'green' : endpoint[:method] == 'POST' ? 'blue' : 'yellow' %>-300 text-sm font-bold rounded-lg">
+                      <%= endpoint[:method] %>
+                    </span>
+                    <code class="text-purple-300 font-mono text-lg"><%= endpoint[:path] %></code>
+                  </div>
+                  <h3 class="text-xl font-semibold text-white mb-2"><%= endpoint[:name] %></h3>
+                  <p class="text-purple-200"><%= endpoint[:description] %></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Request Example -->
+            <div class="p-6 border-b border-purple-500/30 bg-slate-900/20">
+              <h4 class="text-sm font-semibold text-purple-300 uppercase mb-3">Request Example</h4>
+              <div class="bg-slate-900/70 rounded-lg p-4 overflow-x-auto">
+                <pre class="text-purple-200 text-sm font-mono"><code>curl -X <%= endpoint[:method] %> <%= @api_base_url %><%= endpoint[:path] %> \
+  -H "Authorization: Bearer YOUR_API_TOKEN" \
+  -H "Content-Type: application/json"<% if endpoint[:request_body] %> \
+  -d '<%= JSON.pretty_generate(endpoint[:request_body]) %>'<% end %></code></pre>
+              </div>
+            </div>
+
+            <% if endpoint[:request_body] %>
+              <!-- Request Body -->
+              <div class="p-6 border-b border-purple-500/30">
+                <h4 class="text-sm font-semibold text-purple-300 uppercase mb-3">Request Body</h4>
+                <div class="bg-slate-900/50 rounded-lg p-4 overflow-x-auto">
+                  <pre class="text-purple-200 text-sm font-mono"><code><%= JSON.pretty_generate(endpoint[:request_body]) %></code></pre>
+                </div>
+              </div>
+            <% end %>
+
+            <!-- Response Example -->
+            <div class="p-6">
+              <h4 class="text-sm font-semibold text-purple-300 uppercase mb-3">Response Example</h4>
+              <div class="bg-slate-900/50 rounded-lg p-4 overflow-x-auto">
+                <pre class="text-purple-200 text-sm font-mono"><code><%= JSON.pretty_generate(endpoint[:response_example]) %></code></pre>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Error Responses -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8 mb-8">
+    <h2 class="text-2xl font-bold text-white mb-4">Error Responses</h2>
+    <p class="text-purple-200 mb-4">All endpoints return standard HTTP status codes and JSON error responses:</p>
+
+    <div class="space-y-4">
+      <div class="bg-slate-900/50 rounded-lg p-4">
+        <div class="flex items-start gap-3">
+          <span class="px-2 py-1 bg-yellow-500/30 text-yellow-300 text-sm font-bold rounded">401</span>
+          <div class="flex-1">
+            <h4 class="text-white font-semibold mb-1">Unauthorized</h4>
+            <p class="text-purple-200 text-sm mb-2">Invalid or missing API token</p>
+            <pre class="bg-slate-900/70 rounded p-2 text-xs font-mono text-purple-200"><code>{
+  "error": "unauthorized",
+  "message": "Invalid or missing API token"
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/50 rounded-lg p-4">
+        <div class="flex items-start gap-3">
+          <span class="px-2 py-1 bg-red-500/30 text-red-300 text-sm font-bold rounded">429</span>
+          <div class="flex-1">
+            <h4 class="text-white font-semibold mb-1">Rate Limit Exceeded</h4>
+            <p class="text-purple-200 text-sm mb-2">You've exceeded your monthly quota</p>
+            <pre class="bg-slate-900/70 rounded p-2 text-xs font-mono text-purple-200"><code>{
+  "error": "rate_limit_exceeded",
+  "message": "Monthly token quota exceeded",
+  "quota_reset": "2024-02-01T00:00:00Z"
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/50 rounded-lg p-4">
+        <div class="flex items-start gap-3">
+          <span class="px-2 py-1 bg-red-500/30 text-red-300 text-sm font-bold rounded">500</span>
+          <div class="flex-1">
+            <h4 class="text-white font-semibold mb-1">Internal Server Error</h4>
+            <p class="text-purple-200 text-sm mb-2">Something went wrong on our end</p>
+            <pre class="bg-slate-900/70 rounded p-2 text-xs font-mono text-purple-200"><code>{
+  "error": "internal_error",
+  "message": "An unexpected error occurred",
+  "request_id": "req_abc123"
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rate Limits Info -->
+  <div class="bg-gradient-to-br from-purple-600/40 to-pink-600/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8">
+    <h2 class="text-2xl font-bold text-white mb-4">Rate Limits & Quotas</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <h3 class="text-lg font-semibold text-white mb-2">Current Usage</h3>
+        <p class="text-purple-200 mb-3">Monitor your API usage in real-time</p>
+        <%= link_to "View Usage Analytics", client_portal_usage_analytics_path, class: "inline-flex items-center gap-2 px-4 py-2 bg-purple-500/30 hover:bg-purple-500/50 text-white rounded-lg transition-colors" %>
+      </div>
+      <div>
+        <h3 class="text-lg font-semibold text-white mb-2">Your Quota</h3>
+        <% if @client&.monthly_token_quota %>
+          <p class="text-2xl font-bold text-white"><%= number_with_delimiter(@client.monthly_token_quota) %></p>
+          <p class="text-purple-200 text-sm">tokens per month</p>
+        <% else %>
+          <p class="text-2xl font-bold text-green-300">Unlimited</p>
+          <p class="text-purple-200 text-sm">No monthly restrictions</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

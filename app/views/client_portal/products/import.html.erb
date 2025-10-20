@@ -1,0 +1,78 @@
+<% content_for :page_title, "Import Products" %>
+
+<div class="max-w-4xl">
+  <!-- Import Form Card -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8 mb-8">
+    <h2 class="text-xl font-bold text-white mb-6">Upload CSV File</h2>
+
+    <%= form_with url: import_csv_client_portal_products_path, multipart: true, local: true, class: "space-y-6" do |f| %>
+      <div>
+        <label class="block text-sm font-medium text-purple-200 mb-2">
+          Select CSV File
+        </label>
+        <%= f.file_field :file, accept: ".csv", required: true, class: "block w-full text-sm text-purple-200
+          file:mr-4 file:py-2 file:px-4
+          file:rounded-lg file:border-0
+          file:text-sm file:font-semibold
+          file:bg-gradient-to-r file:from-purple-600 file:to-pink-600 file:text-white
+          hover:file:from-purple-700 hover:file:to-pink-700
+          file:cursor-pointer cursor-pointer" %>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <%= f.submit "Import Products", class: "px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-purple-700 hover:to-indigo-700 transition-all shadow-lg" %>
+        <%= link_to "Cancel", client_portal_products_path, class: "px-6 py-3 bg-slate-700/50 text-purple-200 font-semibold rounded-xl hover:bg-slate-700 transition-all" %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Instructions Card -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8">
+    <h3 class="text-lg font-bold text-white mb-4">CSV Format Instructions</h3>
+
+    <div class="space-y-4 text-purple-200">
+      <p>Your CSV file should have the following columns (header row required):</p>
+
+      <div class="bg-slate-900/50 p-4 rounded-xl font-mono text-sm overflow-x-auto">
+        <div class="text-green-400">sku,name,description,price,currency,market_name,metadata</div>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="font-semibold text-white">Column Descriptions:</h4>
+        <ul class="list-disc list-inside space-y-1 ml-4">
+          <li><strong class="text-white">sku</strong> (required): Product SKU/code</li>
+          <li><strong class="text-white">name</strong> (required): Product name</li>
+          <li><strong class="text-white">description</strong> (required): Product description (used for AI embeddings)</li>
+          <li><strong class="text-white">price</strong> (required): Product price (e.g., 19.99)</li>
+          <li><strong class="text-white">currency</strong> (optional): Price currency (defaults to 'USD')</li>
+          <li><strong class="text-white">market_name</strong> (optional): Market/category name (will be created if doesn't exist)</li>
+          <li><strong class="text-white">metadata</strong> (optional): JSON string with additional data</li>
+        </ul>
+      </div>
+
+      <div class="mt-6">
+        <h4 class="font-semibold text-white mb-2">Example CSV:</h4>
+        <div class="bg-slate-900/50 p-4 rounded-xl font-mono text-xs overflow-x-auto">
+          <pre class="text-green-400">sku,name,description,price,currency,market_name,metadata
+SKU-001,Wireless Mouse,"Ergonomic wireless mouse with USB receiver",29.99,USD,Electronics,"{""color"":""black""}"
+SKU-002,Keyboard,"Mechanical keyboard with RGB lighting",79.99,USD,Electronics,"{""switches"":""cherry mx""}"
+SKU-003,Coffee Mug,"Ceramic coffee mug 350ml",12.99,USD,Kitchen,</pre>
+        </div>
+      </div>
+
+      <div class="mt-6 space-y-3">
+        <div class="p-4 bg-blue-500/20 border border-blue-400/50 rounded-xl">
+          <p class="text-sm text-blue-300">
+            <strong>💡 Tip:</strong> AI embeddings will be automatically generated for each product based on the name and description. This enables semantic search and recommendations.
+          </p>
+        </div>
+
+        <div class="p-4 bg-purple-500/20 border border-purple-400/50 rounded-xl">
+          <p class="text-sm text-purple-300">
+            <strong>🚀 Performance:</strong> Products are imported sequentially. Embedding generation happens in the background via jobs.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

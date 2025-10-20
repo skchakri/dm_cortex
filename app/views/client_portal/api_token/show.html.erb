@@ -1,0 +1,157 @@
+<% content_for :page_title, "API Token Management" %>
+
+<div class="max-w-4xl">
+  <!-- Token Display Card -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8 mb-8">
+    <h2 class="text-2xl font-bold text-white mb-6">Bearer Token for API Access</h2>
+
+    <% if @show_token %>
+      <!-- Newly Generated Token -->
+      <div class="bg-green-500/20 border border-green-400/50 rounded-xl p-6 mb-6">
+        <div class="flex items-start gap-4">
+          <svg class="w-6 h-6 text-green-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <div class="flex-1">
+            <h3 class="text-green-300 font-semibold text-lg mb-2">Token Generated Successfully!</h3>
+            <p class="text-green-200 text-sm mb-4">
+              Copy this token now - you won't be able to see it again. Store it securely.
+            </p>
+            <div class="bg-slate-900/50 p-4 rounded-lg font-mono text-sm text-green-300 break-all mb-4">
+              <%= @show_token %>
+            </div>
+            <button onclick="copyToken('<%= @show_token %>')" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-all flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+              Copy Token
+            </button>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Token Status -->
+    <div class="bg-slate-900/50 p-6 rounded-xl mb-6">
+      <h3 class="text-lg font-semibold text-white mb-4">Current Status</h3>
+
+      <% if @user.api_token_digest.present? %>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+          <span class="text-green-300 font-medium">Active Token</span>
+        </div>
+        <p class="text-purple-300 text-sm mb-4">
+          You have an active API token. The token itself is not stored and cannot be displayed again.
+        </p>
+        <div class="bg-slate-800/50 p-4 rounded-lg">
+          <div class="text-purple-200 text-xs mb-1">Token Digest (SHA-256)</div>
+          <div class="text-purple-300 font-mono text-sm break-all">
+            <%= @user.api_token_digest[0..31] %>...
+          </div>
+        </div>
+      <% else %>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-3 h-3 bg-gray-500 rounded-full"></div>
+          <span class="text-gray-400 font-medium">No Active Token</span>
+        </div>
+        <p class="text-purple-300 text-sm">
+          You don't have an active API token yet. Generate one to start using the API.
+        </p>
+      <% end %>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-4">
+      <%= button_to "Generate New Token", client_portal_api_token_path, method: :post,
+          data: { confirm: @user.api_token_digest.present? ? "This will invalidate your current token. Are you sure?" : nil },
+          class: "px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-purple-700 hover:to-indigo-700 transition-all shadow-lg flex items-center gap-2" do %>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+        </svg>
+        <%= @user.api_token_digest.present? ? "Regenerate Token" : "Generate Token" %>
+      <% end %>
+
+      <% if @user.api_token_digest.present? %>
+        <%= button_to "Revoke Token", client_portal_api_token_path, method: :delete,
+            data: { confirm: "Are you sure you want to revoke this token? All API calls using this token will fail." },
+            class: "px-6 py-3 bg-red-600/80 hover:bg-red-600 text-white font-semibold rounded-xl transition-all flex items-center gap-2" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg>
+          Revoke Token
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Usage Instructions -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-8">
+    <h3 class="text-xl font-bold text-white mb-6">How to Use Your API Token</h3>
+
+    <div class="space-y-6">
+      <div>
+        <h4 class="text-purple-200 font-semibold mb-3">1. Include in Request Headers</h4>
+        <div class="bg-slate-900/50 p-4 rounded-lg">
+          <pre class="text-green-300 text-sm font-mono">Authorization: Bearer YOUR_TOKEN_HERE</pre>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-purple-200 font-semibold mb-3">2. Example cURL Request</h4>
+        <div class="bg-slate-900/50 p-4 rounded-lg overflow-x-auto">
+          <pre class="text-green-300 text-sm font-mono">curl -X POST <%= request.base_url %>/api/v1/content/generate \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "Write a product description",
+    "max_tokens": 500
+  }'</pre>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-purple-200 font-semibold mb-3">3. Example JavaScript Request</h4>
+        <div class="bg-slate-900/50 p-4 rounded-lg overflow-x-auto">
+          <pre class="text-green-300 text-sm font-mono">fetch('<%= request.base_url %>/api/v1/content/generate', {
+  method: 'POST',
+  headers: {
+    'Authorization': 'Bearer YOUR_TOKEN_HERE',
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    prompt: 'Write a product description',
+    max_tokens: 500
+  })
+})</pre>
+        </div>
+      </div>
+
+      <div class="bg-yellow-500/20 border border-yellow-400/50 rounded-xl p-4">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-yellow-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+          </svg>
+          <div>
+            <h4 class="text-yellow-300 font-semibold mb-1">Security Best Practices</h4>
+            <ul class="text-yellow-200 text-sm space-y-1 list-disc list-inside">
+              <li>Never commit tokens to version control</li>
+              <li>Store tokens in environment variables or secure vaults</li>
+              <li>Rotate tokens regularly</li>
+              <li>Revoke immediately if compromised</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function copyToken(token) {
+    navigator.clipboard.writeText(token).then(() => {
+      alert('Token copied to clipboard!');
+    }).catch(err => {
+      console.error('Failed to copy:', err);
+    });
+  }
+</script>

@@ -1,38 +1,6 @@
 version: '3.9'
 
 services:
-  postgres:
-    image: pgvector/pgvector:pg17
-    container_name: dm_cortex_postgres
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: dm_cortex_development
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  redis:
-    image: redis:7-alpine
-    container_name: dm_cortex_redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-    command: redis-server --appendonly yes
-
   mailcatcher:
     image: sj26/mailcatcher:latest
     container_name: dm_cortex_mailcatcher
@@ -45,31 +13,14 @@ services:
       timeout: 10s
       retries: 3
 
-  ollama:
-    image: ollama/ollama:latest
-    container_name: dm_cortex_ollama
-    ports:
-      - "11434:11434"
-    volumes:
-      - ollama_data:/root/.ollama
-    environment:
-      - OLLAMA_HOST=0.0.0.0:11434
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:11434/api/tags || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
-
   web:
     build:
       context: .
       dockerfile: Dockerfile.dev
     container_name: dm_cortex_web
-    command: bin/dev
+    command: bin/rails server -b 0.0.0.0 -p 5000
     ports:
-      - "3000:3000"
-      - "1234:1234"  # Debugger port
+      - "5000:5000"  # Expose Rails app on port 5000
     volumes:
       - .:/rails:cached
       - bundle_cache:/usr/local/bundle
@@ -77,22 +28,21 @@ services:
       - rails_cache:/rails/tmp/cache
     environment:
       - RAILS_ENV=development
-      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/dm_cortex_development
+      - DATABASE_URL=postgres://root:password@postgres:5432/dm_cortex_development
       - REDIS_URL=redis://redis:6379/0
       - OLLAMA_URL=http://ollama:11434
       - SMTP_HOST=mailcatcher
       - SMTP_PORT=1025
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      mailcatcher:
-        condition: service_healthy
-      ollama:
-        condition: service_healthy
+      - mailcatcher
     stdin_open: true
     tty: true
+    networks:
+      - default
+    external_links:
+      - postgres:postgres
+      - redis:redis
+      - ollama:ollama
 
   worker:
     build:
@@ -105,21 +55,22 @@ services:
       - bundle_cache:/usr/local/bundle
     environment:
       - RAILS_ENV=development
-      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/dm_cortex_development
+      - DATABASE_URL=postgres://root:password@postgres:5432/dm_cortex_development
       - REDIS_URL=redis://redis:6379/0
       - OLLAMA_URL=http://ollama:11434
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      ollama:
-        condition: service_healthy
+    networks:
+      - default
+    external_links:
+      - postgres:postgres
+      - redis:redis
+      - ollama:ollama
 
 volumes:
-  postgres_data:
-  redis_data:
-  ollama_data:
   bundle_cache:
   node_modules:
   rails_cache:
+
+networks:
+  default:
+    external: true
+    name: dev-datastack_devnet

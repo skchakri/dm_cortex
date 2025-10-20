@@ -1,0 +1,253 @@
+<% content_for :page_title, "Dashboard" %>
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+  <!-- Total Users -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-6 hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 card-hover">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-purple-200">Total Users</p>
+        <p class="text-3xl font-bold text-white mt-2"><%= @stats[:total_users] %></p>
+        <p class="text-sm text-green-400 mt-1"><%= @stats[:active_users] %> active</p>
+      </div>
+      <div class="w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Products -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-6 hover:shadow-2xl hover:shadow-blue-500/20 transition-all duration-300 card-hover">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-purple-200">Products</p>
+        <p class="text-3xl font-bold text-white mt-2"><%= number_with_delimiter(@stats[:total_products]) %></p>
+        <p class="text-sm text-blue-400 mt-1"><%= @stats[:products_with_embeddings] %> with embeddings</p>
+      </div>
+      <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl flex items-center justify-center shadow-lg">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders This Month -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-6 hover:shadow-2xl hover:shadow-green-500/20 transition-all duration-300 card-hover">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-purple-200">Orders</p>
+        <p class="text-3xl font-bold text-white mt-2"><%= number_with_delimiter(@stats[:orders_this_month]) %></p>
+        <p class="text-sm text-purple-300 mt-1">This month</p>
+      </div>
+      <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Requests This Month -->
+  <div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl p-6 hover:shadow-2xl hover:shadow-pink-500/20 transition-all duration-300 card-hover">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm font-medium text-purple-200">AI Requests</p>
+        <p class="text-3xl font-bold text-white mt-2"><%= number_with_delimiter(@stats[:ai_requests_this_month]) %></p>
+        <p class="text-sm text-purple-300 mt-1">This month</p>
+      </div>
+      <div class="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center shadow-lg">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quota Status -->
+<div class="bg-indigo-800/40 backdrop-blur-sm border border-purple-500/30 rounded-2xl shadow-xl mb-8">
+  <div class="p-6 border-b border-purple-500/20">
+    <h3 class="text-lg font-semibold text-white">Token Quota</h3>
+  </div>
+  <div class="p-6">
+    <div class="mb-6">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-medium text-purple-200">Monthly Token Usage</span>
+        <span class="text-sm font-semibold text-white">
+          <%= number_with_delimiter(@quota_status[:tokens_used]) %> /
+          <%= @quota_status[:tokens_quota].finite? ? number_with_delimiter(@quota_status[:tokens_quota]) : '∞' %>
+        </span>
+      </div>
+      <div class="w-full bg-slate-700/50 rounded-full h-4">
+        <% usage_pct = @quota_status[:usage_percentage] %>
+        <% bar_color = usage_pct >= 90 ? 'bg-gradient-to-r from-red-500 to-rose-600' : usage_pct >= 75 ? 'bg-gradient-to-r from-yellow-500 to-orange-500' : 'bg-gradient-to-r from-green-500 to-emerald-500' %>
+        <div class="<%= bar_color %> h-4 rounded-full transition-all shadow-lg" style="width: <%= [usage_pct, 100].min %>%"></div>
+      </div>
+      <p class="text-xs text-purple-300 mt-2">
+        <%= @quota_status[:tokens_remaining].finite? ? number_with_delimiter(@quota_status[:tokens_remaining]) : '∞' %> tokens remaining
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-slate-700/30 p-4 rounded-xl">
+        <p class="text-sm font-medium text-purple-200 mb-1">Tokens Used</p>
+        <p class="text-2xl font-bold text-white"><%= number_with_delimiter(@stats[:tokens_used_this_month]) %></p>
+      </div>
+      <div class="bg-slate-700/30 p-4 rounded-xl">
+        <p class="text-sm font-medium text-purple-200 mb-1">Images Generated</p>
+        <p class="text-2xl font-bold text-white"><%= @quota_status[:images_used_this_month] %></p>
+        <p class="text-xs text-purple-300 mt-1">Limit: <%= @quota_status[:image_quota] || '∞' %> / month</p>
+      </div>
+      <div class="bg-slate-700/30 p-4 rounded-xl">
+        <p class="text-sm font-medium text-purple-200 mb-1">Usage Percentage</p>
+        <p class="text-2xl font-bold <%= usage_pct >= 90 ? 'text-red-400' : usage_pct >= 75 ? 'text-yellow-400' : 'text-green-400' %>">
+          <%= usage_pct %>%
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Usage Trend Chart -->
+<div class="bg-white rounded-lg shadow mb-8">
+  <div class="p-6 border-b border-gray-200">
+    <h3 class="text-lg font-semibold text-gray-900">Token Usage Trend (Last 7 Days)</h3>
+  </div>
+  <div class="p-6">
+    <div class="h-64">
+      <!-- Simple bar chart using Tailwind -->
+      <div class="flex items-end justify-between h-full gap-2">
+        <% max_tokens = @usage_trend.map { |d| d[:tokens] }.max %>
+        <% max_tokens = 1 if max_tokens == 0 %>
+        <% @usage_trend.each do |data| %>
+          <div class="flex-1 flex flex-col items-center justify-end h-full">
+            <div class="text-xs font-medium text-gray-900 mb-1">
+              <%= data[:tokens] > 0 ? number_with_delimiter(data[:tokens]) : '' %>
+            </div>
+            <div class="w-full bg-indigo-500 rounded-t hover:bg-indigo-600 transition-all cursor-pointer"
+                 style="height: <%= (data[:tokens].to_f / max_tokens * 100).round %>%"
+                 title="<%= data[:date] %>: <%= number_with_delimiter(data[:tokens]) %> tokens">
+            </div>
+            <div class="text-xs text-gray-600 mt-2"><%= data[:date] %></div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+  <!-- Quick Actions -->
+  <div class="bg-white rounded-lg shadow">
+    <div class="p-6 border-b border-gray-200">
+      <h3 class="text-lg font-semibold text-gray-900">Quick Actions</h3>
+    </div>
+    <div class="p-6">
+      <div class="space-y-3">
+        <%= link_to client_portal_users_path, class: "flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors" do %>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+              <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            </div>
+            <div>
+              <p class="font-medium text-gray-900">Manage Users</p>
+              <p class="text-sm text-gray-500">Create and manage API access</p>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        <% end %>
+
+        <%= link_to client_portal_products_path, class: "flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors" do %>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <div>
+              <p class="font-medium text-gray-900">Manage Products</p>
+              <p class="text-sm text-gray-500">Add products and generate embeddings</p>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        <% end %>
+
+        <% if @stats[:products_with_embeddings] < @stats[:total_products] %>
+          <%= link_to bulk_generate_embeddings_client_portal_products_path, method: :post, data: { turbo_method: :post }, class: "flex items-center justify-between p-4 border border-indigo-200 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors" do %>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-indigo-200 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-indigo-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <div>
+                <p class="font-medium text-indigo-900">Generate Missing Embeddings</p>
+                <p class="text-sm text-indigo-600"><%= @stats[:total_products] - @stats[:products_with_embeddings] %> products pending</p>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="bg-white rounded-lg shadow">
+    <div class="p-6 border-b border-gray-200">
+      <h3 class="text-lg font-semibold text-gray-900">Recent AI Requests</h3>
+    </div>
+    <div class="p-6">
+      <% if @recent_requests.any? %>
+        <ul class="space-y-3">
+          <% @recent_requests.each do |request| %>
+            <li class="flex items-start gap-3 p-3 border border-gray-100 rounded-lg">
+              <div class="flex-shrink-0 mt-1">
+                <% icon_color = request.status == 'completed' ? 'text-green-600' : request.status == 'failed' ? 'text-red-600' : 'text-yellow-600' %>
+                <svg class="w-5 h-5 <%= icon_color %>" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <% if request.status == 'completed' %>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <% elsif request.status == 'failed' %>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <% else %>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <% end %>
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-gray-900"><%= request.request_type.titleize %></p>
+                <p class="text-xs text-gray-500 truncate"><%= request.user&.email || 'System' %></p>
+                <p class="text-xs text-gray-400"><%= time_ago_in_words(request.created_at) %> ago</p>
+              </div>
+              <div class="text-right flex-shrink-0">
+                <p class="text-xs font-medium text-gray-600">
+                  <%= number_with_delimiter(request.input_tokens + (request.ai_response&.output_tokens || 0)) %>
+                </p>
+                <p class="text-xs text-gray-400">tokens</p>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <div class="text-center py-12">
+          <svg class="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+          </svg>
+          <p class="text-gray-500">No AI requests yet</p>
+          <p class="text-sm text-gray-400 mt-1">Start using the API to see activity here</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -21,6 +21,7 @@ class User < ApplicationRecord
   validates :role, presence: true
   validates :status, presence: true
   validates :monthly_limit, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :user_type, inclusion: { in: %w[individual business partner], allow_nil: true }
   validate :admin_cannot_belong_to_client
   validate :non_admin_must_belong_to_client, unless: :admin_role?
 
@@ -54,6 +55,10 @@ class User < ApplicationRecord
     used = token_usages.where("period_start >= ?", Time.current.beginning_of_month)
                        .sum("prompt_tokens + completion_tokens")
     monthly_limit - used
+  end
+
+  def current_month_usage
+    ai_requests.where("created_at >= ?", Time.current.beginning_of_month).count
   end
 
   def suspended?

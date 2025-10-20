@@ -1,0 +1,39 @@
+---
+:concurrency: 5
+:timeout: 30
+:verbose: true
+
+:queues:
+  - critical
+  - default
+  - low
+  - mailers
+
+# Scheduled jobs (cron-like)
+:schedule:
+  # Generate embeddings for products without them (daily at 2 AM)
+  generate_missing_embeddings:
+    cron: '0 2 * * *'
+    class: GenerateMissingEmbeddingsJob
+    queue: low
+    description: "Generate embeddings for products that don't have them yet"
+
+  # Update purchase profiles (daily at 3 AM)
+  update_purchase_profiles:
+    cron: '0 3 * * *'
+    class: UpdatePurchaseProfilesJob
+    queue: default
+    description: "Update purchase profiles for all users with recent orders"
+
+  # Clean up old AI requests (weekly on Sunday at 1 AM)
+  cleanup_old_ai_requests:
+    cron: '0 1 * * 0'
+    class: CleanupOldAiRequestsJob
+    queue: low
+    description: "Archive AI requests older than 90 days"
+
+production:
+  :concurrency: 10
+
+development:
+  :concurrency: 2
