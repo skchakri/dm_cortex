@@ -51,7 +51,7 @@ gem "pagy", "~> 6.0"
 gem "kaminari", "~> 1.2"
 
 # Audit Logging
-gem "paper_trail", "~> 15.0"
+gem "paper_trail", "~> 17.0"
 
 # Image Processing
 gem "image_processing", "~> 1.12"
